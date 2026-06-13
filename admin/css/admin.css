@@ -1,0 +1,366 @@
+/**
+ * Clustova LLMs.txt & Markdown Generator - Admin Styles
+ * Full UI/UX branding aligned with Clustova AI Writer (Violet palette + flat design)
+ *
+ * @package Clustova LLMs.txt & Markdown Generator
+ */
+
+/* =============================================
+   Clustova Branding - Violet Palette (from parent)
+   ============================================= */
+.clustova-llms {
+	--clst-bg: #faf5ff;
+	--clst-surface: #ffffff;
+	--clst-border: #e9d5ff;
+	--clst-text: #1e1b4b;
+	--clst-muted: #6b7280;
+
+	--clst-primary: #7c3aed;
+	--clst-primary-hover: #6d28d9;
+	--clst-primary-text: #ffffff;
+
+	--clst-danger: #dc2626;
+	--clst-danger-bg: #fee2e2;
+	--clst-danger-border: #fca5a5;
+
+	--clst-success: #16a34a;
+	--clst-success-bg: #dcfce7;
+	--clst-success-border: #86efac;
+
+	--clst-warning: #d97706;
+	--clst-warning-bg: #fef3c7;
+	--clst-warning-border: #fcd34d;
+
+	--clst-info: #6366f1;
+	--clst-info-bg: #eef2ff;
+	--clst-info-border: #a5b4fc;
+
+	--clst-radius: 0.5rem;
+	--clst-radius-sm: 0.375rem;
+	--clst-radius-lg: 0.75rem;
+	--clst-font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	--clst-transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+/* =============================================
+   Global Wrapper & Typography
+   ============================================= */
+.clst-wrap,
+.clustova-llms {
+	font-family: var(--clst-font-sans);
+	color: var(--clst-text);
+}
+
+.clst-wrap {
+	max-width: 1100px;
+}
+
+/* =============================================
+   Page Header
+   ============================================= */
+.clst-wrap h1 {
+	font-size: 1.75rem;
+	font-weight: 700;
+	color: var(--clst-text);
+	margin: 0 0 8px 0;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.clst-wrap h1 .dashicons {
+	font-size: 26px;
+	width: 26px;
+	height: 26px;
+	color: var(--clst-primary);
+}
+
+/* =============================================
+   Tab Navigation (exact match to parent style)
+   ============================================= */
+.clst-wrap .nav-tab-wrapper {
+	border-bottom: 2px solid var(--clst-border);
+	margin-bottom: 24px;
+	padding: 0;
+	display: flex;
+	gap: 4px;
+}
+
+.clst-wrap .nav-tab {
+	background: transparent !important;
+	border: none !important;
+	border-bottom: 3px solid transparent;
+	color: var(--clst-muted) !important;
+	font-weight: 500 !important;
+	padding: 12px 18px !important;
+	margin: 0 0 -2px 0 !important;
+	font-size: 0.95rem !important;
+	transition: var(--clst-transition);
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	text-decoration: none;
+}
+
+.clst-wrap .nav-tab .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+}
+
+.clst-wrap .nav-tab:hover {
+	color: var(--clst-primary) !important;
+}
+
+.clst-wrap .nav-tab.nav-tab-active {
+	color: var(--clst-primary) !important;
+	border-bottom-color: var(--clst-primary) !important;
+	font-weight: 600 !important;
+}
+
+/* =============================================
+   Main Content Card (like parent's .clustova-card)
+   ============================================= */
+.clst-tab-content {
+	background: var(--clst-surface);
+	border: 1px solid var(--clst-border);
+	border-radius: var(--clst-radius-lg);
+	padding: 24px;
+	margin-bottom: 24px;
+}
+
+/* =============================================
+   Form Table Styling (flat violet)
+   ============================================= */
+.clst-wrap .form-table th {
+	width: 220px;
+	color: var(--clst-text);
+	font-weight: 500;
+}
+
+.clst-wrap .form-table td {
+	color: var(--clst-text);
+}
+
+.clst-wrap input[type="text"],
+.clst-wrap input[type="number"],
+.clst-wrap input[type="password"],
+.clst-wrap textarea,
+.clst-wrap select {
+	width: 100%;
+	max-width: 100%;
+	padding: 10px 12px;
+	border: 1px solid var(--clst-border);
+	border-radius: var(--clst-radius-sm);
+	font-size: 0.95rem;
+	font-family: var(--clst-font-sans);
+	color: var(--clst-text);
+	background: var(--clst-surface);
+	transition: var(--clst-transition);
+	box-sizing: border-box;
+}
+
+.clst-wrap input:focus,
+.clst-wrap select:focus,
+.clst-wrap textarea:focus {
+	border-color: var(--clst-primary);
+	outline: none;
+	box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.2);
+}
+
+.clst-wrap .description {
+	color: var(--clst-muted);
+	font-size: 0.8rem;
+	margin-top: 4px;
+}
+
+/* =============================================
+   Buttons - Full Violet Primary Style
+   ============================================= */
+.clst-wrap .button,
+.clst-wrap .button-primary {
+	padding: 10px 20px !important;
+	height: auto !important;
+	font-size: 0.95rem !important;
+	border-radius: var(--clst-radius-sm) !important;
+	font-weight: 500 !important;
+	transition: var(--clst-transition) !important;
+	cursor: pointer;
+	display: inline-flex !important;
+	align-items: center !important;
+	gap: 6px !important;
+	line-height: 1.2 !important;
+}
+
+.clst-wrap .button-primary {
+	background: var(--clst-primary) !important;
+	border-color: var(--clst-primary) !important;
+	color: var(--clst-primary-text) !important;
+}
+
+.clst-wrap .button-primary:hover,
+.clst-wrap .button-primary:focus {
+	background: var(--clst-primary-hover) !important;
+	border-color: var(--clst-primary-hover) !important;
+}
+
+.clst-wrap .button:not(.button-primary) {
+	background: var(--clst-surface) !important;
+	border: 1px solid var(--clst-border) !important;
+	color: var(--clst-text) !important;
+}
+
+.clst-wrap .button:not(.button-primary):hover {
+	background: var(--clst-bg) !important;
+	border-color: var(--clst-primary) !important;
+	color: var(--clst-primary) !important;
+}
+
+/* =============================================
+   Previews
+   ============================================= */
+.clst-preview {
+	background: var(--clst-bg);
+	border: 1px solid var(--clst-border);
+	padding: 16px;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+	font-size: 13px;
+	line-height: 1.5;
+	white-space: pre-wrap;
+	word-break: break-word;
+	max-height: 520px;
+	overflow: auto;
+	border-radius: var(--clst-radius-sm);
+	margin: 10px 0;
+	color: var(--clst-text);
+}
+
+/* =============================================
+   Misc Polish
+   ============================================= */
+.clst-wrap hr {
+	margin: 24px 0;
+	border-color: var(--clst-border);
+}
+
+.clst-wrap .button + .button {
+	margin-left: 6px;
+}
+
+/* Subtle card-like sections inside tabs */
+.clst-tab-content table.form-table {
+	margin-top: 8px;
+}
+
+/* =============================================
+   Card Component (matching parent .aiw-card)
+   ============================================= */
+.aiw-card,
+.clst-card {
+	background: var(--clst-surface);
+	border: 1px solid var(--clst-border);
+	border-radius: var(--clst-radius-lg);
+	padding: 24px;
+	margin-bottom: 24px;
+}
+
+.aiw-card-header,
+.clst-card-header {
+	margin-bottom: 20px;
+	padding-bottom: 16px;
+	border-bottom: 1px solid var(--clst-border);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.aiw-card-title,
+.clst-card-title {
+	font-size: 1.125rem;
+	font-weight: 600;
+	color: var(--clst-text);
+	margin: 0;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.aiw-card-title .dashicons,
+.clst-card-title .dashicons {
+	font-size: 20px;
+	width: 20px;
+	height: 20px;
+	color: var(--clst-primary);
+}
+
+.aiw-card-desc,
+.clst-card-desc {
+	margin-top: 4px;
+	color: var(--clst-muted);
+	font-size: 0.875rem;
+}
+
+/* =============================================
+   Field Component (matching parent .aiw-field)
+   ============================================= */
+.aiw-field,
+.clst-field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-bottom: 16px;
+}
+
+.aiw-field label,
+.clst-field label {
+	font-weight: 500;
+	font-size: 0.875rem;
+	color: var(--clst-text);
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.aiw-field label .dashicons,
+.clst-field label .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+	color: var(--clst-muted);
+}
+
+.aiw-help,
+.clst-help {
+	font-size: 0.8rem;
+	color: var(--clst-muted);
+	margin: 0;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+/* =============================================
+   Additional Polish from Parent
+   ============================================= */
+.aiw-grid {
+	display: grid;
+	gap: 20px;
+}
+
+.aiw-grid-2 {
+	grid-template-columns: repeat(2, 1fr);
+}
+
+@media (max-width: 768px) {
+	.aiw-grid-2 {
+		grid-template-columns: 1fr;
+	}
+}
+
+.aiw-btn-group {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
