@@ -4,7 +4,7 @@ Tags: ai, llms, markdown, seo, export
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.14
+Stable tag: 1.0.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -114,15 +114,18 @@ No. Everything is generated locally on your WordPress server. Your data never le
 
 == Changelog ==
 
+= 1.0.15 =
+* Removed specific domain references (e.g. or97.com) from readme.txt changelog and upgrade notices. Documentation should remain generic and not reference any particular site.
+
 = 1.0.14 =
 * llms.txt audit-driven improvements:
-  - Fixed homepage URL bug (clean `https://or97.com/` instead of broken `.md` version) with extra safeguards for front page.
+  - Fixed homepage URL bug (clean root URL instead of broken `.md` version) with extra safeguards for front page.
   - Added aggressive filtering to exclude theme builder pages (porto_builder, elementor_library, etc.), system pages (cart, checkout, my-account, 404), placeholder/lorem content, and UI template pages.
   - Improved product handling: high-level category summaries in main llms.txt (for AI readability), detailed in llms-full.txt. Product descriptions normalized (cleaner notes, no raw shortcodes/entities).
   - Added explicit "Company" / "About" section and reinforced educational preamble for GEO/LLM benefits.
   - Better prioritization and noise reduction so important content (products, tutorials) stands out over CMS noise.
 * Updated default llms.txt preamble (educational section on why llms.txt + Markdown matter for LLMs, GEO, RAG, etc.) is preserved and now complemented by the new structural sections.
-* Rebuild ZIP and bump per project rules. Update your site and regenerate cache to see improved llms.txt on or97.com.
+* Rebuild ZIP and bump per project rules. Update your site and regenerate cache to see improved llms.txt.
 
 = 1.0.10 =
 * Improved Markdown output for WooCommerce products: added price, SKU, stock status, proper product categories (product_cat), and featured image to YAML frontmatter. Products now get much cleaner, AI-friendly .md files.
@@ -187,6 +190,9 @@ No. Everything is generated locally on your WordPress server. Your data never le
 * Follows WordPress Plugin Directory guidelines and coding standards
 
 == Upgrade Notice ==
+
+= 1.0.15 =
+Removed references to specific third-party domain names from readme.txt for better generality (recommended practice for plugins).
 
 = 1.0.14 =
 - llms.txt audit fixes: homepage URL bug resolved, aggressive filtering of theme builders/placeholders/system pages/FAQs, high-level product category grouping (instead of raw product dump), stronger prioritization and noise reduction for AI readability and GEO.
