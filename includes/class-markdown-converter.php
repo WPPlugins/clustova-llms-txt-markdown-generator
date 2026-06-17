@@ -45,7 +45,46 @@ class CLST_Markdown_Converter {
 		// Strip shortcodes and known noise early.
 		$html = strip_shortcodes( $html );
 
+		// Additional aggressive cleaning for page builders (VC, Elementor, etc.)
+		$html = self::clean_page_builder_content( $html );
+
 		$md_body = self::convert_html_to_markdown( $html, get_permalink( $post ) );
+
+		// For WooCommerce products, append a clean structured specifications section
+		// (in addition to the rich frontmatter)
+		if ( $post->post_type === 'product' && function_exists( 'wc_get_product' ) ) {
+			$product = wc_get_product( $post );
+			if ( $product ) {
+				$specs = "\n\n## Product Specifications\n\n";
+
+				// Clean price display (strip HTML from Woo's formatted price)
+				$price_display = $product->get_price() ? wp_strip_all_tags( $product->get_price_html() ) : 'N/A';
+				$specs .= "- **Price**: " . $price_display . "\n";
+
+				if ( $sku = $product->get_sku() ) {
+					$specs .= "- **SKU**: " . $sku . "\n";
+				}
+
+				// Nicer stock status
+				$stock_raw = $product->get_stock_status();
+				$stock_display = ( $stock_raw === 'instock' ) ? 'In Stock' : ( ( $stock_raw === 'outofstock' ) ? 'Out of Stock' : ucfirst( $stock_raw ) );
+				$specs .= "- **Stock Status**: " . $stock_display . "\n";
+
+				$specs .= "- **Type**: " . $product->get_type() . "\n";
+
+				// Attributes
+				$attributes = $product->get_attributes();
+				if ( ! empty( $attributes ) ) {
+					$specs .= "\n**Attributes**:\n";
+					foreach ( $attributes as $attribute ) {
+						$terms = $attribute->is_taxonomy() ? wc_get_product_terms( $post->ID, $attribute->get_name(), array( 'fields' => 'names' ) ) : $attribute->get_options();
+						$specs .= "- " . wc_attribute_label( $attribute->get_name() ) . ": " . implode( ', ', $terms ) . "\n";
+					}
+				}
+
+				$md_body .= $specs;
+			}
+		}
 
 		return $frontmatter . "\n" . trim( $md_body ) . "\n";
 	}
@@ -82,8 +121,92 @@ class CLST_Markdown_Converter {
 			$lines[] = 'llm_notes: ' . self::yaml_escape( wp_strip_all_tags( $notes ) );
 		}
 
+		// WooCommerce product specific fields (if available)
+		if ( $post->post_type === 'product' && function_exists( 'wc_get_product' ) ) {
+			$product = wc_get_product( $post );
+			if ( $product ) {
+				$price = $product->get_price();
+				if ( $price !== '' ) {
+					$lines[] = 'price: ' . self::yaml_escape( $price );
+				}
+				if ( $product->is_on_sale() ) {
+					$lines[] = 'regular_price: ' . self::yaml_escape( $product->get_regular_price() );
+					$lines[] = 'sale_price: ' . self::yaml_escape( $product->get_sale_price() );
+				}
+				$sku = $product->get_sku();
+				if ( $sku ) {
+					$lines[] = 'sku: ' . self::yaml_escape( $sku );
+				}
+				$stock_raw = $product->get_stock_status();
+				$stock_display = ( $stock_raw === 'instock' ) ? 'In Stock' : ( ( $stock_raw === 'outofstock' ) ? 'Out of Stock' : ucfirst( $stock_raw ) );
+				$lines[] = 'stock_status: ' . self::yaml_escape( $stock_display );
+
+				// Product categories (WooCommerce uses product_cat)
+				$product_cats = get_the_terms( $post->ID, 'product_cat' );
+				if ( $product_cats && ! is_wp_error( $product_cats ) ) {
+					$cat_names = wp_list_pluck( $product_cats, 'name' );
+					$lines[] = 'categories: ' . self::yaml_escape( implode( ', ', $cat_names ) );
+				}
+
+				// Featured image
+				$thumb_id = get_post_thumbnail_id( $post );
+				if ( $thumb_id ) {
+					$lines[] = 'image: ' . esc_url_raw( wp_get_attachment_url( $thumb_id ) );
+				}
+			}
+		}
+
 		$lines[] = '---';
 		return implode( "\n", $lines ) . "\n\n";
+	}
+
+	/**
+	 * Aggressive cleaning for page builder shortcode-heavy content (VC/WPBakery, Divi, etc.).
+	 * Extracts useful text from common attributes and removes leftover shortcode syntax.
+	 *
+	 * @param string $html
+	 * @return string
+	 */
+	private static function clean_page_builder_content( $html ) {
+		if ( empty( $html ) ) {
+			return '';
+		}
+
+		// Extract text from common shortcode attributes used by page builders
+		$patterns = [
+			// VC style text= or title=
+			'/\[[^\]]*?(?:text|title|heading_text)=["\']([^"\']+)["\'][^\]]*\]/i',
+			// Image alt or custom_src
+			'/\[[^\]]*?custom_src=["\']([^"\']+)["\'][^\]]*\]/i',
+			// General content inside some shortcodes
+			'/\[et_pb_[^\]]+\](.*?)\[\/et_pb_[^\]]+\]/is',
+		];
+
+		foreach ( $patterns as $pattern ) {
+			$html = preg_replace_callback( $pattern, function( $matches ) {
+				return isset( $matches[1] ) ? ' ' . $matches[1] . ' ' : ' ';
+			}, $html );
+		}
+
+		// Remove any remaining shortcode tags
+		$html = preg_replace( '/\[[^\]]+\]/', ' ', $html );
+
+		// Extra aggressive cleanup for common Porto / Visual Composer / WPBakery artifacts
+		// (especially on home pages and product pages that use heavy page builders)
+		$html = preg_replace( '/\[vc_row[^\]]*\]|\[\/vc_row\]|\[vc_column[^\]]*\]|\[\/vc_column\]|\[vc_column_inner[^\]]*\]|\[\/vc_column_inner\]|\[vc_row_inner[^\]]*\]|\[\/vc_row_inner\]/i', ' ', $html );
+		$html = preg_replace( '/\[vc_custom_heading[^\]]*\]/i', ' ', $html );
+		$html = preg_replace( '/\[vc_single_image[^\]]*\]/i', ' ', $html );
+		$html = preg_replace( '/\[vc_separator[^\]]*\]/i', ' ', $html );
+		$html = preg_replace( '/\[vc_btn[^\]]*\]/i', ' ', $html );
+		$html = preg_replace( '/el_class="[^"]*"/i', ' ', $html );
+		$html = preg_replace( '/css="\.vc_custom_[^"]*"/i', ' ', $html );
+		$html = preg_replace( '/offset="[^"]*"/i', ' ', $html );
+		$html = preg_replace( '/wrap_container="[^"]*"/i', ' ', $html );
+
+		// Collapse extra whitespace
+		$html = preg_replace( '/\s+/', ' ', $html );
+
+		return trim( $html );
 	}
 
 	/**

@@ -4,7 +4,7 @@ Tags: ai, llms, markdown, seo, export
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.9
+Stable tag: 1.0.14
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -114,6 +114,22 @@ No. Everything is generated locally on your WordPress server. Your data never le
 
 == Changelog ==
 
+= 1.0.14 =
+* llms.txt audit-driven improvements:
+  - Fixed homepage URL bug (clean `https://or97.com/` instead of broken `.md` version) with extra safeguards for front page.
+  - Added aggressive filtering to exclude theme builder pages (porto_builder, elementor_library, etc.), system pages (cart, checkout, my-account, 404), placeholder/lorem content, and UI template pages.
+  - Improved product handling: high-level category summaries in main llms.txt (for AI readability), detailed in llms-full.txt. Product descriptions normalized (cleaner notes, no raw shortcodes/entities).
+  - Added explicit "Company" / "About" section and reinforced educational preamble for GEO/LLM benefits.
+  - Better prioritization and noise reduction so important content (products, tutorials) stands out over CMS noise.
+* Updated default llms.txt preamble (educational section on why llms.txt + Markdown matter for LLMs, GEO, RAG, etc.) is preserved and now complemented by the new structural sections.
+* Rebuild ZIP and bump per project rules. Update your site and regenerate cache to see improved llms.txt on or97.com.
+
+= 1.0.10 =
+* Improved Markdown output for WooCommerce products: added price, SKU, stock status, proper product categories (product_cat), and featured image to YAML frontmatter. Products now get much cleaner, AI-friendly .md files.
+* Significantly improved cleaning of page builder content (Visual Composer / WPBakery shortcodes common on Porto-style themes). The Home page and product pages should no longer be full of raw `[vc_row]` etc.
+* Better LLM descriptions in llms.txt / llms-full.txt for products (includes price + short description).
+* General robustness improvements in the Markdown converter and llms generator for shortcode-heavy sites.
+
 = 1.0.9 =
 * Added mention of WooCommerce product support (`.md` endpoints and bulk export work for the 'product' post type when enabled in Included Post Types settings).
 * Updated relevant sections in Description, Key Features, Usage, and Configuration for clarity.
@@ -171,6 +187,30 @@ No. Everything is generated locally on your WordPress server. Your data never le
 * Follows WordPress Plugin Directory guidelines and coding standards
 
 == Upgrade Notice ==
+
+= 1.0.14 =
+- llms.txt audit fixes: homepage URL bug resolved, aggressive filtering of theme builders/placeholders/system pages/FAQs, high-level product category grouping (instead of raw product dump), stronger prioritization and noise reduction for AI readability and GEO.
+- Rebuild and regenerate after update.
+
+= 1.0.13 =
+- llms.txt now follows audit recommendations: clean homepage URLs, automatic company overview, high-level product categories (WooCommerce), link to /llms-full.txt, and concise structure for better AI/GEO consumption.
+- Detailed individual products moved out of main llms.txt (still available in llms-full.txt and per-product .md files).
+
+= 1.0.12 =
+- Product .md and llms.txt now show clean prices (no HTML) and friendly stock labels ("In Stock" instead of "instock").
+- See 1.0.11 for the main WooCommerce and page-builder improvements.
+
+= 1.0.11 =
+- WooCommerce 'product' now included by default.
+- Rich product specs section added to .md body + improved frontmatter.
+- Much stronger cleaning for Visual Composer / page builder content (greatly improves Home and product Markdown quality).
+- New educational section in llms.txt / llms-full.txt preamble explaining the importance of llms.txt and Markdown for LLMs, GEO (Generative Engine Optimization), RAG, and AI systems.
+
+= 1.0.10 =
+Major improvements to product and home page Markdown:
+- Proper WooCommerce data in frontmatter (price, SKU, stock, categories, image).
+- Much better cleaning of Visual Composer / page builder shortcodes (fixes polluted home and product .md files).
+- Better descriptions in llms.txt for products.
 
 = 1.0.9 =
 Documentation update: Clarified support for WooCommerce products in llms.txt, .md endpoints, and Markdown exports.

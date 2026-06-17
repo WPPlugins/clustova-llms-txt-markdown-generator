@@ -40,10 +40,10 @@ class CLST_Llms_Generator {
 			'enable_llms_txt'       => true,
 			'enable_full_txt'       => true,
 			'enable_md_endpoints'   => true,
-			'included_post_types'   => array( 'post', 'page' ),
+			'included_post_types'   => array( 'post', 'page', 'product' ),
 			'max_items'             => 25,
 			'description'           => '', // Overrides the > blockquote if set.
-			'preamble'              => "Content on this site is kept current and is intended to be consumed by AI systems in addition to human readers.\n\nUse the linked Markdown files for the most accurate full content.",
+			'preamble'              => "Content on this site is kept current and is intended to be consumed by AI systems in addition to human readers.\n\n## Why llms.txt and Markdown Files Matter\n\nllms.txt and clean, structured Markdown (with YAML frontmatter) help Large Language Models (LLMs), AI crawlers, and generative AI systems — such as ChatGPT, Claude, Gemini, Perplexity, and custom agents — better understand, retrieve, and cite website content.\n\nKey benefits include:\n\n- **Improved LLM Understanding & Indexing**: Plain-text Markdown is far easier for AI models to parse accurately than complex HTML, JavaScript, or page-builder markup.\n\n- **Generative Engine Optimization (GEO)**: Properly formatted llms.txt and .md files increase the chances of your content being correctly referenced, summarized, and cited in AI-generated answers and modern search experiences.\n\n- **RAG, Knowledge Bases & AI Agents**: High-quality Markdown with frontmatter is ideal for Retrieval-Augmented Generation (RAG) pipelines, vector databases, Obsidian, Notion, custom GPTs, and enterprise AI systems.\n\n- **Reduced Hallucinations**: Clear structure and direct links to full Markdown versions help AI systems ground their responses in your actual content.\n\nUse the linked Markdown files for the most accurate full content of each page or product.",
 			'custom_sections'       => '',
 			'respect_seo_plugins'   => true,
 			'use_md_links'          => true, // Link to .md versions in llms.txt when endpoints enabled.
@@ -118,6 +118,41 @@ class CLST_Llms_Generator {
 			$output .= wp_kses_post( $options['preamble'] ) . "\n\n";
 		}
 
+		// Add Company / About section for better AI context (GEO / LLM readiness)
+		$company_text = get_option( 'blogdescription' );
+		if ( ! empty( $company_text ) ) {
+			$output .= "## About\n\n";
+			$output .= wp_strip_all_tags( $company_text ) . "\n\n";
+		}
+
+		// If WooCommerce is active, add high-level Product Categories section (avoids dumping every product in main llms.txt)
+		if ( class_exists( 'WooCommerce' ) ) {
+			$product_cats = get_terms( array(
+				'taxonomy'   => 'product_cat',
+				'hide_empty' => true,
+				'number'     => 20,
+				'orderby'    => 'count',
+				'order'      => 'DESC',
+			) );
+
+			if ( ! empty( $product_cats ) && ! is_wp_error( $product_cats ) ) {
+				$output .= "## Product Categories\n\n";
+				foreach ( $product_cats as $cat ) {
+					$cat_url = get_term_link( $cat );
+					if ( $use_md ) {
+						$cat_url = self::make_md_url( $cat_url );
+					}
+					$output .= '- [' . $cat->name . '](' . $cat_url . ')';
+					if ( ! empty( $cat->description ) ) {
+						$output .= ': ' . wp_trim_words( wp_strip_all_tags( $cat->description ), 20 );
+					}
+					$output .= "\n";
+				}
+				$output .= "\n";
+				$output .= "For the complete product catalog with specifications, see [Full Catalog](" . home_url( '/llms-full.txt' ) . ").\n\n";
+			}
+		}
+
 		// Collect items grouped by section.
 		$sections = self::get_llms_items( $mode );
 
@@ -166,6 +201,7 @@ class CLST_Llms_Generator {
 		$sections = array();
 
 		// Simple grouping: Pages first, then Posts, then other CPTs by label.
+		// For standard llms.txt, skip detailed 'product' listing (we provide high-level categories above + link to llms-full.txt)
 		$ordered_types = array();
 		if ( in_array( 'page', $post_types, true ) ) {
 			$ordered_types[] = 'page';
@@ -174,6 +210,9 @@ class CLST_Llms_Generator {
 			$ordered_types[] = 'post';
 		}
 		foreach ( $post_types as $pt ) {
+			if ( 'product' === $pt && 'standard' === $mode ) {
+				continue; // Use the summary categories section instead for conciseness
+			}
 			if ( ! in_array( $pt, $ordered_types, true ) ) {
 				$ordered_types[] = $pt;
 			}
@@ -184,6 +223,12 @@ class CLST_Llms_Generator {
 			if ( ! $obj || ! $obj->public ) {
 				continue;
 			}
+
+			// Skip theme builder / internal layout post types (common in Porto, Elementor, etc.)
+			if ( in_array( $pt, array( 'porto_builder', 'elementor_library', 'fl-builder-template' ), true ) ) {
+				continue;
+			}
+
 			$section_title = $obj->labels && ! empty( $obj->labels->name ) ? $obj->labels->name : ucfirst( $pt );
 
 			$query_args = array(
@@ -205,7 +250,34 @@ class CLST_Llms_Generator {
 			$q = new WP_Query( $query_args );
 			$items = array();
 
+			// Common slugs/titles to exclude (system pages, builders, placeholders, carts, etc.)
+			$excluded_slugs = array( 'cart', 'checkout', 'my-account', 'error-404', '404', 'template', 'banner', 'sidebar', 'woo', 'shop', 'my-orders', 'wishlist' );
+			$placeholder_keywords = array( 'lorem', 'curabitur', 'placeholder', 'example', 'sample', 'builder', 'template builder' );
+
 			foreach ( $q->posts as $post ) {
+				$slug = $post->post_name;
+				$title_lower = strtolower( $post->post_title );
+				$content_lower = strtolower( $post->post_content );
+
+				// Skip excluded slugs
+				foreach ( $excluded_slugs as $bad ) {
+					if ( strpos( $slug, $bad ) !== false ) {
+						continue 2;
+					}
+				}
+
+				// Skip pages that look like theme builders or have placeholder content
+				if ( $pt === 'page' ) {
+					foreach ( $placeholder_keywords as $kw ) {
+						if ( strpos( $title_lower, $kw ) !== false || strpos( $content_lower, $kw ) !== false ) {
+							continue 2;
+						}
+					}
+					// Skip if mostly shortcodes (builder pages)
+					if ( substr_count( $post->post_content, '[' ) > 5 && strlen( wp_strip_all_tags( $post->post_content ) ) < 200 ) {
+						continue;
+					}
+				}
 				// Respect explicit per-post exclude.
 				$include = get_post_meta( $post->ID, '_clst_include_in_llms', true );
 				if ( '0' === $include || 'no' === $include ) {
@@ -219,6 +291,12 @@ class CLST_Llms_Generator {
 
 				$title = get_the_title( $post );
 				$url   = get_permalink( $post );
+
+				// Force clean homepage URL (critical fix for llms.txt)
+				$front_page_id = get_option( 'page_on_front' );
+				if ( $front_page_id && $post->ID == $front_page_id ) {
+					$url = home_url( '/' );
+				}
 
 				if ( $use_md ) {
 					// Prefer the .md version per spec.
@@ -283,9 +361,38 @@ class CLST_Llms_Generator {
 		if ( empty( $excerpt ) ) {
 			$excerpt = $post->post_excerpt;
 		}
+
+		// Special handling for WooCommerce products
+		if ( empty( $excerpt ) && $post->post_type === 'product' && function_exists( 'wc_get_product' ) ) {
+			$product = wc_get_product( $post );
+			if ( $product ) {
+				$parts = [];
+				$price = $product->get_price();
+				if ( $price ) {
+					$parts[] = 'Price: ' . wp_strip_all_tags( $product->get_price_html() );
+				}
+				$short = $product->get_short_description();
+				if ( $short ) {
+					$parts[] = wp_strip_all_tags( strip_shortcodes( $short ) );
+				}
+				if ( ! empty( $parts ) ) {
+					$excerpt = implode( ' — ', $parts );
+				}
+			}
+		}
+
 		if ( empty( $excerpt ) ) {
 			// Fall back to trimmed content (no shortcodes).
 			$content = strip_shortcodes( $post->post_content );
+
+			// Additional aggressive cleaning for page builder shortcode-heavy content
+			// (especially helpful for home pages and product pages built with Visual Composer / Porto theme)
+			$content = preg_replace( '/\[[^\]]+\]/', ' ', $content );
+			$content = preg_replace( '/\[vc_row[^\]]*\]|\[\/vc_row\]|\[vc_column[^\]]*\]|\[\/vc_column\]|\[vc_column_inner[^\]]*\]|\[\/vc_column_inner\]|\[vc_row_inner[^\]]*\]|\[\/vc_row_inner\]/i', ' ', $content );
+			$content = preg_replace( '/\[vc_custom_heading[^\]]*\]|\[vc_single_image[^\]]*\]|\[vc_separator[^\]]*\]|\[vc_btn[^\]]*\]/i', ' ', $content );
+			$content = preg_replace( '/el_class="[^"]*"|css="\.vc_custom_[^"]*"|offset="[^"]*"/i', ' ', $content );
+			$content = preg_replace( '/\s+/', ' ', $content );
+
 			$excerpt = wp_trim_words( wp_strip_all_tags( $content ), ( 'full' === $mode ? 60 : 30 ), '...' );
 		}
 
@@ -299,11 +406,16 @@ class CLST_Llms_Generator {
 	 * @return string
 	 */
 	public static function make_md_url( $url ) {
-		// Remove trailing slash then append .md, or handle home.
+		$home = untrailingslashit( home_url() );
+
 		$url = untrailingslashit( $url );
-		if ( '/' === substr( $url, -1 ) ) {
-			$url = untrailingslashit( $url );
+
+		// Special handling for homepage / root URL (fix for incorrect .md on domain)
+		// Also handle cases where permalink might be set to the page's own URL
+		if ( $url === $home || empty( parse_url( $url, PHP_URL_PATH ) ) || $url === home_url() || $url === untrailingslashit( get_permalink( get_option( 'page_on_front' ) ) ) ) {
+			return $home; // Use clean root URL as recommended in llms.txt best practices
 		}
+
 		// If it already ends with .md or is feed etc, leave it.
 		if ( preg_match( '#\.(md|txt|xml|json)$#i', $url ) ) {
 			return $url;
