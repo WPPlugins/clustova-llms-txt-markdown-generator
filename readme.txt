@@ -4,7 +4,7 @@ Tags: ai, llms, markdown, seo, export
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.15
+Stable tag: 1.0.16
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -191,26 +191,25 @@ No. Everything is generated locally on your WordPress server. Your data never le
 
 == Upgrade Notice ==
 
+= 1.0.16 =
+* Replaced parse_url() with wp_parse_url() to satisfy Plugin Check.
+* Shortened upgrade notices for 1.0.13 and 1.0.11 (must be under 300 characters).
+
 = 1.0.15 =
 Removed references to specific third-party domain names from readme.txt for better generality (recommended practice for plugins).
 
 = 1.0.14 =
-- llms.txt audit fixes: homepage URL bug resolved, aggressive filtering of theme builders/placeholders/system pages/FAQs, high-level product category grouping (instead of raw product dump), stronger prioritization and noise reduction for AI readability and GEO.
-- Rebuild and regenerate after update.
+llms.txt audit fixes: homepage URL bug, filtering of builder/placeholder pages, product category summaries, better AI/GEO structure.
 
 = 1.0.13 =
-- llms.txt now follows audit recommendations: clean homepage URLs, automatic company overview, high-level product categories (WooCommerce), link to /llms-full.txt, and concise structure for better AI/GEO consumption.
-- Detailed individual products moved out of main llms.txt (still available in llms-full.txt and per-product .md files).
+llms.txt audit improvements: fixed homepage URL bug, added filtering for builder/placeholder pages, product category grouping, better AI/GEO structure.
 
 = 1.0.12 =
 - Product .md and llms.txt now show clean prices (no HTML) and friendly stock labels ("In Stock" instead of "instock").
 - See 1.0.11 for the main WooCommerce and page-builder improvements.
 
 = 1.0.11 =
-- WooCommerce 'product' now included by default.
-- Rich product specs section added to .md body + improved frontmatter.
-- Much stronger cleaning for Visual Composer / page builder content (greatly improves Home and product Markdown quality).
-- New educational section in llms.txt / llms-full.txt preamble explaining the importance of llms.txt and Markdown for LLMs, GEO (Generative Engine Optimization), RAG, and AI systems.
+Added default WooCommerce 'product' support, specs in .md files, stronger page builder cleaning, and educational llms.txt preamble for LLMs/GEO.
 
 = 1.0.10 =
 Major improvements to product and home page Markdown:

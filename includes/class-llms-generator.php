@@ -412,7 +412,7 @@ class CLST_Llms_Generator {
 
 		// Special handling for homepage / root URL (fix for incorrect .md on domain)
 		// Also handle cases where permalink might be set to the page's own URL
-		if ( $url === $home || empty( parse_url( $url, PHP_URL_PATH ) ) || $url === home_url() || $url === untrailingslashit( get_permalink( get_option( 'page_on_front' ) ) ) ) {
+		if ( $url === $home || empty( wp_parse_url( $url, PHP_URL_PATH ) ) || $url === home_url() || $url === untrailingslashit( get_permalink( get_option( 'page_on_front' ) ) ) ) {
 			return $home; // Use clean root URL as recommended in llms.txt best practices
 		}
 
