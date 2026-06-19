@@ -1,31 +1,73 @@
 === Clustova LLMs.txt - Markdown Generator ===
 Contributors: phpdocs,clustova
-Tags: ai, llms, markdown, seo, export
+Tags: llms.txt, markdown, ai, seo, content export
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.16
+Stable tag: 1.0.17
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Generate llms.txt, llms-full.txt and .md endpoints following the official llms.txt specification.
+Generate llms.txt, llms-full.txt, and Markdown endpoints from WordPress content for AI discovery, GEO, and content reuse.
 
 == Description ==
 
-This plugin generates and serves `llms.txt` and `llms-full.txt` files according to the official specification at https://llmstxt.org/. It also provides clean Markdown (`.md`) versions of your content at the same URL (for example `/your-post.md`) and includes a bulk export tool.
+This plugin generates `llms.txt` and `llms-full.txt` from WordPress content and can also serve clean Markdown (`.md`) versions of posts, pages, and supported public post types, including WooCommerce products when the `product` post type is enabled.
 
-It does not write any static files to your server. All output is generated on demand with caching.
+It is intended for site owners who want to expose important content in formats that are easier for AI systems, search workflows, documentation pipelines, and content reuse tools to process than full HTML pages.
+
+### Why llms.txt matters
+
+Web pages are made for browsers and human visitors. They often include menus, layout wrappers, scripts, widgets, and other interface elements around the main content.
+
+`llms.txt` provides a simpler structured file that highlights important pages, sections, and resources in plain text. This helps website owners present a clearer map of their content.
+
+That matters because tools such as ChatGPT, Claude, Gemini, Perplexity, and similar large language model systems may understand a website more easily when its important content is exposed in a cleaner and more direct format.
+
+For websites, this can support:
+
+- AI discovery and GEO workflows
+- clearer identification of important pages and resources
+- better visibility for articles, service pages, documentation, and product content
+- easier retrieval, summarization, and citation-oriented use cases
+- a more structured content inventory for machine-readable access
+
+### Why Markdown matters
+
+Markdown provides a cleaner text representation of published content without depending on the full HTML presentation layer.
+
+This can help websites because Markdown:
+
+- removes much of the layout and theme markup around the main content
+- gives AI systems and text-based tools a more direct version of the page content
+- makes content easier to export, archive, review, and migrate
+- supports knowledge bases, documentation workflows, internal search, and retrieval pipelines
+- creates more portable copies of posts, pages, and WooCommerce product content
+
+### Why llms.txt and Markdown work together
+
+`llms.txt` helps AI systems discover the important parts of a website.
+
+Markdown helps them read and process the actual content in a cleaner format.
+
+Together, they can help websites:
+
+- support GEO and LLM-driven discovery
+- make important content easier for AI assistants to find and understand
+- create cleaner text sources for retrieval-based systems
+- reduce reliance on raw HTML for content reuse
+- keep a more portable and organized content archive
+
+The plugin does not write static files to your server. Output is generated on demand with caching, and no content is sent to external services.
 
 ### Key Features
 - Virtual `llms.txt` and `llms-full.txt` endpoints.
-- Optional `.md` endpoints for individual posts, pages, and public custom post types (including WooCommerce products when the 'product' post type is enabled).
+- Optional `.md` endpoints for individual posts, pages, and public custom post types, including WooCommerce products when the `product` post type is enabled.
 - Per-post controls: include or exclude content and add custom notes via the post editor metabox.
-- Respects `noindex` settings and can use meta descriptions from popular SEO plugins (Yoast, Rank Math, SEOPress, and similar).
-- Bulk export of published content as a ZIP archive containing one `.md` file per item (with YAML frontmatter).
+- Respects `noindex` settings and can use meta descriptions from supported SEO plugins.
+- Bulk export of published content as a ZIP archive containing one `.md` file per item with YAML frontmatter.
 - Admin settings page with live preview, cache regeneration, and rewrite rule flushing.
 - WP-CLI commands for generation and export.
-
-All content is produced from your WordPress database. No data is sent to external services. Generation uses internal caching.
 
 == Installation ==
 
@@ -41,9 +83,9 @@ After activation, visit **Settings > Permalinks** and click **Save Changes** (th
 
 The settings page offers four main areas:
 
-- **LLMs.txt Config**: Choose which public post types to include (supports standard posts, pages, and custom post types such as WooCommerce products), set max items per section, override the site description, add preamble text or extra custom sections.
+- **LLMs.txt Config**: Choose which public post types to include, including WooCommerce `product` when available, set max items per section, override the site description, and add preamble text or custom sections.
 - **Markdown & Endpoints**: Toggle public `.md` serving, control frontmatter fields.
-- **Export Tool**: Generate and download a complete ZIP archive of your content as clean `.md` files (with frontmatter).
+- **Export Tool**: Generate and download a ZIP archive of your content as clean `.md` files.
 - **Advanced**: Regenerate cache, flush rewrites, view current generated output live in the admin preview panel.
 
 Per-post settings appear in a metabox on the edit screen for supported post types.
@@ -52,10 +94,12 @@ Per-post settings appear in a metabox on the edit screen for supported post type
 
 **llms.txt and llms-full.txt**:
 - The plugin serves the files at the root of your site (e.g. `https://yoursite.com/llms.txt`).
-- These files follow the structure defined at https://llmstxt.org/.
+- These files can help AI tools and LLM-driven systems identify important website content more clearly.
+- The structure follows the format described at https://llmstxt.org/.
 
 **.md endpoints**:
-- Append `.md` to a public post, page, or custom post type URL (for example WooCommerce product URLs like `/product/your-product.md`) to receive a Markdown version.
+- Append `.md` to a public post, page, or supported custom post type URL to receive a Markdown version.
+- WooCommerce product URLs can also return Markdown output, for example `/product/your-product.md`, when product support is enabled.
 - The output includes YAML frontmatter (title, date, modified, taxonomies, custom notes when present).
 
 **Bulk export**:
@@ -72,25 +116,28 @@ See the plugin settings page for live preview and one-click actions.
 == Frequently Asked Questions ==
 
 = What is llms.txt? =
-llms.txt is a standardized Markdown file defined at https://llmstxt.org/. It is intended to be placed at the root of a website and provides a structured summary of the site's content for consumption by large language models.
+`llms.txt` is a proposed plain-text standard described at https://llmstxt.org/. It gives websites a structured way to list important pages, resources, and summaries for AI systems and other machine-readable workflows.
 
 = How to add llms.txt to WordPress? =
 Install Clustova LLMs.txt & Markdown Generator, activate it, and go to Settings > Clustova LLMs.txt. The file is served automatically at yourdomain.com/llms.txt. No manual file uploads required.
 
-= How is this plugin different from other llms.txt generators? =
-Features provided by this plugin include:
-- A metabox on individual posts/pages for per-item inclusion control and custom notes.
-- Public `.md` endpoints (in addition to the llms.txt files).
-- Bulk export of content as a ZIP of `.md` files that include YAML frontmatter.
-- Awareness of `noindex` and meta description data from several popular SEO plugins.
-- Virtual serving (no physical files are created on disk).
-- WP-CLI commands for generation and export.
+= Why is llms.txt useful for websites? =
+It helps websites present important content in a simpler format than full HTML pages. This can make it easier for systems such as ChatGPT, Claude, Gemini, Perplexity, and similar tools to find and understand what the site contains.
 
-= What is llms.txt intended to do? =
-llms.txt is a proposed standard (https://llmstxt.org/) for providing a concise, structured overview of a website's content in Markdown format. The goal is to help large language models understand the site structure and important pages more reliably than HTML crawling alone.
+= How can llms.txt help with GEO? =
+GEO often depends on whether AI systems can identify what a website is about, which pages matter, and where useful source content lives. `llms.txt` helps by giving those systems a structured map of important pages and content sections.
 
 = How do I generate Markdown from WordPress posts? =
 When .md endpoints are enabled, appending `.md` to a public post URL returns a Markdown version of that post. The admin area also provides a bulk ZIP export and per-post download links.
+
+= Does it work with WooCommerce? =
+Yes. If your site uses WooCommerce, you can include the `product` post type in the plugin settings. This allows product pages to be included in `llms.txt`, Markdown endpoints, and bulk Markdown exports, which can help make catalog content easier to organize, export, and present in cleaner formats.
+
+= Why would a website need Markdown versions of posts or pages? =
+Markdown versions are easier to export, archive, reuse, and process in text-based systems. They can be useful for content review, knowledge bases, internal search, retrieval workflows, documentation systems, and AI processing.
+
+= How do llms.txt and Markdown work together? =
+`llms.txt` helps external systems discover the important URLs and sections of a site. Markdown helps those systems read the content in a cleaner text format. Together they support both discovery and understanding.
 
 = Does it work with Yoast SEO, Rank Math, or SEOPress? =
 The plugin checks for `noindex` directives from supported SEO plugins and can use their meta description fields when available. You can disable this behavior in the settings.
@@ -113,6 +160,11 @@ No. Everything is generated locally on your WordPress server. Your data never le
 5. Example output of the generated /llms.txt file
 
 == Changelog ==
+
+= 1.0.17 =
+* Rewrote `readme.txt` to explain why `llms.txt` and Markdown matter for GEO, AI discovery, and LLM understanding in more practical terms.
+* Added clearer documentation about how systems such as ChatGPT, Claude, Gemini, and Perplexity can benefit from cleaner structured content.
+* Expanded WooCommerce mentions across the description, usage, and FAQ so product support is easier to understand.
 
 = 1.0.15 =
 * Removed specific domain references (e.g. or97.com) from readme.txt changelog and upgrade notices. Documentation should remain generic and not reference any particular site.
@@ -190,6 +242,9 @@ No. Everything is generated locally on your WordPress server. Your data never le
 * Follows WordPress Plugin Directory guidelines and coding standards
 
 == Upgrade Notice ==
+
+= 1.0.17 =
+Updated the plugin readme to explain the practical value of `llms.txt`, Markdown, GEO, AI discovery, and WooCommerce product support more clearly.
 
 = 1.0.16 =
 * Replaced parse_url() with wp_parse_url() to satisfy Plugin Check.
