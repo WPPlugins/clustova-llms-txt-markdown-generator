@@ -42,6 +42,54 @@ class CLST_Rewrites {
 	}
 
 	/**
+	 * Serve virtual files directly from the request path.
+	 *
+	 * This fallback runs before normal rewrite processing. Besides supporting hosts
+	 * without working pretty permalinks, it prevents another discovery plugin from
+	 * claiming the root llms.txt route when this dedicated generator is active.
+	 *
+	 * @since 1.0.21
+	 * @return void
+	 */
+	public static function handle_direct_request() {
+		if ( is_admin() || wp_doing_ajax() || wp_doing_cron() ) {
+			return;
+		}
+
+		$request_uri = isset( $_SERVER['REQUEST_URI'] )
+			? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) )
+			: '';
+		$request_path = (string) wp_parse_url( $request_uri, PHP_URL_PATH );
+		if ( '' === $request_path ) {
+			return;
+		}
+
+		$home_path = (string) wp_parse_url( home_url(), PHP_URL_PATH );
+		$home_path = '/' . trim( $home_path, '/' );
+		$remainder = $request_path;
+
+		if ( '/' !== $home_path && ( $remainder === $home_path || 0 === strpos( $remainder, $home_path . '/' ) ) ) {
+			$remainder = substr( $remainder, strlen( $home_path ) );
+		}
+		if ( '/index.php' === $remainder || 0 === strpos( $remainder, '/index.php/' ) ) {
+			$remainder = substr( $remainder, strlen( '/index.php' ) );
+		}
+
+		$remainder = '/' . trim( $remainder, '/' );
+		$lower     = strtolower( $remainder );
+
+		if ( '/llms.txt' === $lower ) {
+			self::serve_llms( 'standard' );
+		}
+		if ( '/llms-full.txt' === $lower ) {
+			self::serve_llms( 'full' );
+		}
+		if ( preg_match( '#^/(.+)\.md$#i', $remainder, $matches ) ) {
+			self::serve_markdown( rawurldecode( $matches[1] ) );
+		}
+	}
+
+	/**
 	 * Register custom query vars.
 	 *
 	 * @param array $vars Existing vars.
@@ -110,10 +158,20 @@ class CLST_Rewrites {
 			exit;
 		}
 
+		$path = trim( (string) $path, '/' );
+
+		// /index.md is the stable Markdown representation of a static front page.
+		$post_id = 0;
+		if ( 'index' === strtolower( $path ) ) {
+			$post_id = absint( get_option( 'page_on_front' ) );
+		}
+
 		// Resolve the path to a post.
 		// Try direct url_to_postid first (most reliable with pretty permalinks).
-		$full_url = home_url( $path );
-		$post_id  = url_to_postid( $full_url );
+		if ( ! $post_id ) {
+			$full_url = home_url( '/' . $path . '/' );
+			$post_id  = url_to_postid( $full_url );
+		}
 
 		if ( ! $post_id ) {
 			// Fallback: try adding trailing slash or query the DB by name.
@@ -134,6 +192,14 @@ class CLST_Rewrites {
 			exit;
 		}
 
+		// Expose only configured, public post types.
+		$post_type = get_post_type_object( $post->post_type );
+		$included  = array_map( 'sanitize_key', (array) $options['included_post_types'] );
+		if ( ! $post_type || ! $post_type->public || ! in_array( $post->post_type, $included, true ) ) {
+			status_header( 404 );
+			exit;
+		}
+
 		// Respect per-post opt-out.
 		$include = get_post_meta( $post_id, '_clst_include_in_llms', true );
 		if ( '0' === $include || 'no' === $include ) {
@@ -148,8 +214,9 @@ class CLST_Rewrites {
 			exit;
 		}
 
+		$filename = absint( get_option( 'page_on_front' ) ) === absint( $post->ID ) ? 'index' : $post->post_name;
 		header( 'Content-Type: text/markdown; charset=utf-8' );
-		header( 'Content-Disposition: inline; filename="' . sanitize_file_name( $post->post_name ) . '.md"' );
+		header( 'Content-Disposition: inline; filename="' . sanitize_file_name( $filename ) . '.md"' );
 		nocache_headers();
 
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markdown file content for LLMs / export.

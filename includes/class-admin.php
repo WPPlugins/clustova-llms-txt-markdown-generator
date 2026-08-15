@@ -538,8 +538,14 @@ class CLST_Admin {
 	 * @return bool
 	 */
 	public static function rest_can_manage() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return false;
+		}
+
 		$wp_rest_nonce = isset( $_SERVER['HTTP_X_WP_NONCE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_WP_NONCE'] ) ) : '';
-		return current_user_can( 'manage_options' ) && wp_verify_nonce( $wp_rest_nonce, 'wp_rest' );
+		$nonce_is_valid = wp_verify_nonce( $wp_rest_nonce, 'wp_rest' );
+
+		return false !== $nonce_is_valid;
 	}
 
 	/**

@@ -139,9 +139,6 @@ class CLST_Llms_Generator {
 				$output .= "## Product Categories\n\n";
 				foreach ( $product_cats as $cat ) {
 					$cat_url = get_term_link( $cat );
-					if ( $use_md ) {
-						$cat_url = self::make_md_url( $cat_url );
-					}
 					$output .= '- [' . $cat->name . '](' . $cat_url . ')';
 					if ( ! empty( $cat->description ) ) {
 						$output .= ': ' . wp_trim_words( wp_strip_all_tags( $cat->description ), 20 );
@@ -300,7 +297,7 @@ class CLST_Llms_Generator {
 
 				if ( $use_md ) {
 					// Prefer the .md version per spec.
-					$url = self::make_md_url( $url );
+					$url = self::get_post_markdown_url( $post );
 				}
 
 				$notes = self::get_post_llm_description( $post, $mode, $respect );
@@ -421,6 +418,27 @@ class CLST_Llms_Generator {
 			return $url;
 		}
 		return $url . '.md';
+	}
+
+	/**
+	 * Get the public Markdown URL for a post.
+	 *
+	 * A static front page uses /index.md because appending .md to the site root
+	 * cannot produce a valid URL.
+	 *
+	 * @since 1.0.21
+	 * @param int|WP_Post $post Post ID or object.
+	 * @return string
+	 */
+	public static function get_post_markdown_url( $post ) {
+		$post = get_post( $post );
+		if ( ! $post ) {
+			return '';
+		}
+		if ( absint( get_option( 'page_on_front' ) ) === absint( $post->ID ) ) {
+			return home_url( '/index.md' );
+		}
+		return self::make_md_url( get_permalink( $post ) );
 	}
 
 	/**

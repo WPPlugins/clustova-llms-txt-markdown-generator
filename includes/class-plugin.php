@@ -58,6 +58,9 @@ class CLST_Plugin {
 	 * @return void
 	 */
 	private function define_core_hooks() {
+		// Claim this dedicated plugin's virtual endpoints before generic discovery plugins.
+		add_action( 'init', array( 'CLST_Rewrites', 'handle_direct_request' ), 9 );
+
 		// Register rewrite rules (also called on activation).
 		add_action( 'init', array( 'CLST_Rewrites', 'add_rewrite_rules' ), 10 );
 
@@ -117,6 +120,7 @@ class CLST_Plugin {
 			return;
 		}
 		$public = new CLST_Public( $this->version );
+		add_action( 'wp_head', array( $public, 'output_discovery_links' ), 2 );
 		add_action( 'wp_enqueue_scripts', array( $public, 'enqueue_styles' ) );
 		add_action( 'wp_enqueue_scripts', array( $public, 'enqueue_scripts' ) );
 	}

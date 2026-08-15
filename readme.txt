@@ -4,17 +4,21 @@ Tags: llms.txt, markdown, ai, seo, content export
 Requires at least: 6.3
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.17
+Stable tag: 1.0.22
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Generate llms.txt, llms-full.txt, and Markdown endpoints from WordPress content for AI discovery, GEO, and content reuse.
+Generate llms.txt, llms-full.txt, and Markdown endpoints from WordPress content for AI search, GEO, content discovery, and reuse.
 
 == Description ==
 
-This plugin generates `llms.txt` and `llms-full.txt` from WordPress content and can also serve clean Markdown (`.md`) versions of posts, pages, and supported public post types, including WooCommerce products when the `product` post type is enabled.
+Clustova LLMs.txt - Markdown Generator is a WordPress llms.txt generator and Markdown content exporter for websites preparing content for AI search, generative engine optimization (GEO), retrieval workflows, and structured content reuse.
 
-It is intended for site owners who want to expose important content in formats that are easier for AI systems, search workflows, documentation pipelines, and content reuse tools to process than full HTML pages.
+The plugin generates `llms.txt` and `llms-full.txt` from WordPress content and can also serve clean Markdown (`.md`) versions of posts, pages, and supported public post types, including WooCommerce products when the `product` post type is enabled.
+
+It is intended for site owners, publishers, agencies, documentation teams, and WooCommerce stores that want to expose important content in formats that are easier for AI systems, search workflows, documentation pipelines, and content reuse tools to process than full HTML pages.
+
+Use it as an llms.txt WordPress plugin, Markdown exporter, AI content discovery tool, or GEO content workflow. Generation happens locally on your WordPress site, with no required external API or content transfer.
 
 ### Why llms.txt matters
 
@@ -161,6 +165,23 @@ No. Everything is generated locally on your WordPress server. Your data never le
 
 == Changelog ==
 
+= 1.0.22 =
+* Removed Finder metadata from the release package so the plugin passes the WordPress.org hidden-files check.
+* Made the admin REST permission callback explicitly validate and return the REST nonce result for Plugin Check compliance.
+
+= 1.0.21 =
+* Added `rel="alternate"` Markdown discovery and `rel="describedby"` llms.txt discovery links to eligible public pages.
+* Added a public `/index.md` representation for static front pages and linked it from generated llms.txt output.
+* Ensured the dedicated generator owns `/llms.txt` when Clustova Commerce is active, while Commerce can continue serving its `/.well-known/llms.txt` store discovery resource.
+* Limited public Markdown endpoints to the configured public post types and per-post inclusion controls.
+* Added a descriptive H1 to Markdown documents when the source content does not already contain one.
+* Kept product-category links on their reachable HTML URLs instead of generating unsupported taxonomy Markdown URLs.
+
+= 1.0.20 =
+* Added refreshed WordPress.org banner assets in the recommended 1544x500 and 772x250 sizes.
+* Reworked the readme description with clearer search-focused language for llms.txt, WordPress Markdown export, AI search, GEO, content discovery, and WooCommerce use cases.
+* Bumped the plugin version according to the project release process.
+
 = 1.0.17 =
 * Rewrote `readme.txt` to explain why `llms.txt` and Markdown matter for GEO, AI discovery, and LLM understanding in more practical terms.
 * Added clearer documentation about how systems such as ChatGPT, Claude, Gemini, and Perplexity can benefit from cleaner structured content.
@@ -243,12 +264,32 @@ No. Everything is generated locally on your WordPress server. Your data never le
 
 == Upgrade Notice ==
 
+= 1.0.22 =
+Removes hidden Finder metadata from the WordPress.org release package.
+
+= 1.0.21 =
+Adds page-level Markdown discovery, a front-page Markdown endpoint, and compatibility when Clustova Commerce also provides discovery resources.
+
+= 1.0.20 =
+Refreshed the WordPress.org banner assets and improved the readme copy for llms.txt generation, WordPress Markdown export, AI search, GEO, and content discovery workflows.
+
 = 1.0.17 =
 Updated the plugin readme to explain the practical value of `llms.txt`, Markdown, GEO, AI discovery, and WooCommerce product support more clearly.
 
 = 1.0.16 =
 * Replaced parse_url() with wp_parse_url() to satisfy Plugin Check.
 * Shortened upgrade notices for 1.0.13 and 1.0.11 (must be under 300 characters).
+
+= 1.0.19 =
+* Hard guarantee that every generated llms.txt now starts with a proper Markdown H1 (`# Site Name`) as the absolute first content (with description blockquote right after). This directly addresses Google's "llms.txt does not follow recommendations" (Agentic Browsing) error, which requires the file to be Markdown containing at least one H1 header.
+* The header is built first, custom sections and other content appended after. Extra trimming ensures no leading whitespace or content before the H1.
+* Also fixed an undefined variable in the product categories section.
+
+= 1.0.19 =
+Hard guarantee: llms.txt now always starts with a proper Markdown H1 header (`# Site Name`) + description as the very first content. This fixes the Google PageSpeed "llms.txt does not follow recommendations" error (requires at least one H1).
+
+= 1.0.18 =
+Guaranteed H1 header at the top of generated llms.txt files (fixes "llms.txt does not follow recommendations" in Google PageSpeed Agentic Browsing, which requires at least one H1).
 
 = 1.0.15 =
 Removed references to specific third-party domain names from readme.txt for better generality (recommended practice for plugins).

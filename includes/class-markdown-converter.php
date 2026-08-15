@@ -86,6 +86,12 @@ class CLST_Markdown_Converter {
 			}
 		}
 
+		// Every representation gets one clear document title when the body does not
+		// already provide an H1. This keeps page-builder content useful to readers.
+		if ( ! preg_match( '/^#\s+\S/m', $md_body ) ) {
+			$md_body = '# ' . get_the_title( $post ) . "\n\n" . $md_body;
+		}
+
 		return $frontmatter . "\n" . trim( $md_body ) . "\n";
 	}
 
