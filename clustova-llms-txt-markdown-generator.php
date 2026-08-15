@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Clustova LLMs.txt - Markdown Generator
  * Description:       Generate llms.txt, llms-full.txt, and Markdown exports from WordPress content for AI discovery and reuse.
- * Version:           1.0.22
+ * Version:           1.0.23
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            phpdocs
@@ -33,7 +33,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CLST_VERSION', '1.0.22' );
+define( 'CLST_VERSION', '1.0.23' );
 define( 'CLST_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CLST_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'CLST_OPTION_NAME', 'clustova_llms_txt_options' );
