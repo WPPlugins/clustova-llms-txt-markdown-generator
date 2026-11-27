@@ -2,9 +2,9 @@
 Contributors: phpdocs,clustova
 Tags: llms.txt, markdown, ai, seo, content export
 Requires at least: 6.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.23
+Stable tag: 1.0.24
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -165,6 +165,9 @@ No. Everything is generated locally on your WordPress server. Your data never le
 
 == Changelog ==
 
+= 1.0.24 =
+* Compatibility: tested up to WordPress 7.2. Reviewed against the 7.2 REST API, admin SVG icon, and jQuery Migrate changes. No functional changes.
+
 = 1.0.23 =
 * Verified compatibility with WordPress 7.1 across discovery files, Markdown endpoints, admin tools, REST routes, export, and WP-CLI integration.
 
@@ -266,6 +269,9 @@ No. Everything is generated locally on your WordPress server. Your data never le
 * Follows WordPress Plugin Directory guidelines and coding standards
 
 == Upgrade Notice ==
+
+= 1.0.24 =
+Declares compatibility with WordPress 7.2. No functional changes.
 
 = 1.0.23 =
 Adds compatibility with WordPress 7.1.
